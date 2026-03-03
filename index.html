@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bikash Kumar Sahu | Premium 3D AI Portfolio</title>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00f5ff;
+            --secondary: #a855f7;
+            --accent: #ff00ff;
+            --bg-dark: #020617;
+            --glass: rgba(15, 23, 42, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glow: 0 0 30px rgba(0, 245, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        /* --- CINEMATIC SCROLL REVEAL --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 50px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.15);
+        }
+
+        .hero h1 {
+            font-size: clamp(3.5rem, 12vw, 6rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 30%, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            font-size: 1.8rem;
+            color: #94a3b8;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            margin-bottom: 60px;
+            text-align: center;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .skill-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            transition: 0.4s;
+        }
+
+        .skill-node i {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            display: block;
+            color: var(--primary);
+        }
+
+        .skill-node:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            transform: scale(1.1) rotate(2deg);
+        }
+
+        .skill-node:hover i {
+            color: var(--bg-dark);
+        }
+
+        #chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        #chat-toggle {
+            width: 90px;
+            height: 90px;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1001;
+        }
+
+        .bot-head {
+            width: 60px;
+            height: 50px;
+            background: rgba(0, 245, 255, 0.05);
+            border: 2px solid var(--primary);
+            border-radius: 15px;
+            position: relative;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2), inset 0 0 10px rgba(0, 245, 255, 0.1);
+            animation: botBreath 4s ease-in-out infinite;
+        }
+
+        .bot-eye {
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+            animation: botBlink 4s infinite;
+        }
+
+        .bot-mouth {
+            position: absolute;
+            bottom: 12px;
+            width: 20px;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 2px;
+            box-shadow: 0 0 5px var(--primary);
+            transition: 0.3s;
+        }
+
+
+        #chat-toggle:hover {
+            transform: perspective(1000px) rotateX(10deg) rotateY(-10deg) translateY(-10px) scale(1.15);
+        }
+
+        #chat-toggle:hover .bot-head {
+            background: rgba(0, 245, 255, 0.15);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+        }
+
+        #chat-toggle:hover .bot-eye {
+            transform: scale(1.3);
+            box-shadow: 0 0 25px var(--primary);
+        }
+
+        #chat-toggle:hover .bot-mouth {
+            width: 25px;
+            height: 4px;
+            border-radius: 0 0 15px 15px;
+        }
+
+        @keyframes botBreath {
+
+            0%,
+            100% {
+                transform: scale(1) translateY(0);
+            }
+
+            50% {
+                transform: scale(1.05) translateY(-5px);
+            }
+        }
+
+        @keyframes botBlink {
+
+            0%,
+            90%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            95% {
+                transform: scaleY(0.1);
+            }
+        }
+
+        #chat-window {
+            position: absolute;
+            bottom: 90px;
+            right: 0;
+            width: 380px;
+            height: 550px;
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 30px 100px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+
+        #chat-header {
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--glass-border);
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            padding: 14px 20px;
+            border-radius: 22px;
+            max-width: 85%;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        .bot-msg {
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-msg {
+            background: var(--secondary);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        #chat-input-area {
+            padding: 20px;
+            display: flex;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        #chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px 18px;
+            border-radius: 16px;
+            color: white;
+            outline: none;
+        }
+
+        #chat-send {
+            background: var(--primary);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            cursor: pointer;
+            color: var(--bg-dark);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .project-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 35px;
+            transition: 0.4s;
+            text-align: center;
+        }
+
+        .project-card i {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+            color: var(--primary);
+        }
+
+        .project-card:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            transform: scale(1.05) rotate(-1deg);
+        }
+
+        .project-card:hover i,
+        .project-card:hover div {
+            color: var(--bg-dark) !important;
+        }
+
+        footer {
+            padding: 60px 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            border-top: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="three-canvas"></canvas>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>Bikash Kumar Sahu</h1>
+                <p>Lead Data Scientist | AI Architect</p>
+            </div>
+            <div class="scroll-indicator"><i class="fas fa-chevron-down"></i></div>
+        </section>
+
+        <section id="about" class="reveal">
+            <div class="container">
+                <div class="glass-card">
+                    <h2 class="section-title">Visionary Perspective</h2>
+                    <p style="font-size: 1.3rem; color: #cbd5e1; text-align: center; max-width: 800px; margin: 0 auto;">
+                        "Engineering intelligence by bridging the gap between raw data and revolutionary solutions.
+                        Committed to building AI that empowers humans and solves global challenges."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. EDUCATION -->
+        <section id="education" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Education</h2>
+                <div class="skills-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <div class="skill-node">
+                        <i class="fas fa-university"></i>
+                        <h3>B.Tech in CSE</h3>
+                        <p>Data Science @ NIST University, Berhampur (2025–2028)</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>Diploma in Engineering</h3>
+                        <p>Govt. Polytechnic, Berhampur (Completed)</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-school"></i>
+                        <h3>10th Standard (SSC)</h3>
+                        <p>S.S.V.M. Gosaninuagain, Berhampur (Completed)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CORE MASTERY -->
+        <section id="skills" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Core Mastery</h2>
+                <div class="skills-grid">
+                    <div class="skill-node"><i class="fab fa-python"></i>
+                        <h3>Python</h3>
+                        <p>Advanced AI/ML</p>
+                    </div>
+                    <div class="skill-node"><i class="fas fa-database"></i>
+                        <h3>SQL</h3>
+                        <p>Architecture</p>
+                    </div>
+                    <div class="skill-node"><i class="fas fa-microchip"></i>
+                        <h3>C++ &amp; Java</h3>
+                        <p>OOP &amp; Systems</p>
+                    </div>
+                    <div class="skill-node"><i class="fas fa-chart-line"></i>
+                        <h3>R Lang</h3>
+                        <p>Statistics</p>
+                    </div>
+                    <div class="skill-node"><i class="fas fa-brain"></i>
+                        <h3>Deep Learning</h3>
+                        <p>Neural Nets</p>
+                    </div>
+                    <div class="skill-node"><i class="fas fa-server"></i>
+                        <h3>Data Ops</h3>
+                        <p>Big Data</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ACHIEVEMENTS -->
+        <section id="achievements" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Achievements</h2>
+                <div class="skills-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <div class="skill-node">
+                        <i class="fas fa-trophy"></i>
+                        <h3>Top Coder Award</h3>
+                        <p>1st Place — National Hackathon</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-star"></i>
+                        <h3>Academic Distinction</h3>
+                        <p>Top 5% @ Govt. Polytechnic</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-rocket"></i>
+                        <h3>Data Innovation</h3>
+                        <p>AI-Powered Health Analytics Project</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ELITE CERTIFICATIONS -->
+        <section id="certifications" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Elite Certifications</h2>
+                <div class="skills-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <div class="skill-node">
+                        <i class="fas fa-award"></i>
+                        <h3>IBM Data Science</h3>
+                        <p>Professional Specialization</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-certificate"></i>
+                        <h3>Google Analytics</h3>
+                        <p>Advanced Data Insights</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-microchip"></i>
+                        <h3>Stanford ML</h3>
+                        <p>Machine Learning Mastery</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ENGINEERED ASSETS (PROJECTS) -->
+        <section id="projects" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Engineered Assets</h2>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Stock Predictor Pro</h3>
+                        <p>LSTM &amp; Attention-based forecasting system.</p>
+                        <div style="margin-top: 15px; font-size: 0.85rem; color: var(--primary);">PyTorch | CUDA</div>
+                    </div>
+                    <div class="project-card">
+                        <i class="fas fa-language"></i>
+                        <h3>Lingua-Sentiment Core</h3>
+                        <p>Transformer-powered NLP for multi-lingual streams.</p>
+                        <div style="margin-top: 15px; font-size: 0.85rem; color: var(--primary);">BERT | HuggingFace
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <i class="fas fa-traffic-light"></i>
+                        <h3>Smart Traffic AI</h3>
+                        <p>IoT-based real-time traffic flow optimization using CV.</p>
+                        <div style="margin-top: 15px; font-size: 0.85rem; color: var(--primary);">OpenCV | Raspberry Pi
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <i class="fas fa-heartbeat"></i>
+                        <h3>Health-Analytics Hub</h3>
+                        <p>Machine learning platform for disease prediction.</p>
+                        <div style="margin-top: 15px; font-size: 0.85rem; color: var(--primary);">Scikit-Learn | Flask
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <i class="fas fa-database"></i>
+                        <h3>Data-Flow Automation</h3>
+                        <p>Automated ingestion &amp; quality profiling.</p>
+                        <div style="margin-top: 15px; font-size: 0.85rem; color: var(--primary);">Airflow | Docker</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. COMMUNICATION SKILLS -->
+        <section id="languages" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Communication Skills</h2>
+                <div class="skills-grid">
+                    <div class="skill-node">
+                        <i class="fas fa-comment-dots"></i>
+                        <h3>English</h3>
+                        <p>Professional Fluency</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-language"></i>
+                        <h3>Hindi</h3>
+                        <p>Native / Bilingual</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-comments"></i>
+                        <h3>Odia</h3>
+                        <p>Mother Tongue</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. HOBBIES & INTERESTS -->
+        <section id="hobbies" class="reveal">
+            <div class="container">
+                <h2 class="section-title">Hobbies &amp; Interests</h2>
+                <div class="skills-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    <div class="skill-node">
+                        <i class="fas fa-book-open"></i>
+                        <h3>Reading</h3>
+                        <p>Books &amp; Knowledge</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Learning New Skills</h3>
+                        <p>Continuous Growth Mindset</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-globe"></i>
+                        <h3>Internet Browsing</h3>
+                        <p>Exploring the Digital World</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-film"></i>
+                        <h3>Movies &amp; Anime</h3>
+                        <p>Series, Films &amp; Animation</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-share-alt"></i>
+                        <h3>Social Media</h3>
+                        <p>Stay Connected &amp; Engaged</p>
+                    </div>
+                    <div class="skill-node">
+                        <i class="fas fa-microchip"></i>
+                        <h3>Technology</h3>
+                        <p>Gadgets &amp; Innovation</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. INITIALIZE LINK (CONTACT) -->
+        <section id="contact" class="reveal">
+            <div class="container">
+                <div class="glass-card" style="text-align: center;">
+                    <h2 class="section-title">Initialize Link</h2>
+                    <div
+                        style="display: flex; gap: 40px; justify-content: center; margin-bottom: 50px; font-size: 2.5rem;">
+                        <a href="#" style="color: var(--primary);"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" style="color: white;"><i class="fab fa-github"></i></a>
+                        <a href="#" style="color: var(--secondary);"><i class="fab fa-instagram"></i></a>
+                    </div>
+                    <div
+                        style="margin-bottom: 40px; text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        <p><i class="fas fa-map-marker-alt" style="color: var(--primary);"></i> 10HN, Neherunagar-3lane,
+                            Gosaninuagaon, Berhampur, Odisha, India</p>
+                        <p><i class="fas fa-envelope" style="color: var(--primary);"></i> sahubikash056@email.com</p>
+                        <p><i class="fas fa-phone" style="color: var(--primary);"></i> +91 6372611796</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="chat-widget">
+        <div id="chat-window">
+            <div id="chat-header"><span>Bikash AI Assistant</span><i class="fas fa-times" id="chat-close"
+                    style="cursor: pointer;"></i></div>
+            <div id="chat-messages">
+                <div class="message bot-msg">Greetings. I am powered by Groq LLM. How can I assist you with Bikash's
+                    portfolio?</div>
+            </div>
+            <div id="chat-input-area"><input type="text" id="chat-input" placeholder="Querying AI..."><button
+                    id="chat-send"><i class="fas fa-paper-plane"></i></button></div>
+        </div>
+        <div id="chat-toggle">
+            <div class="bot-head">
+                <div class="bot-eye"></div>
+                <div class="bot-eye"></div>
+                <div class="bot-mouth"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Bikash Kumar Sahu | Premium AI Edition</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // --- MASTER-CLASS NEURAL TOPOLOGY ---
+        let scene, camera, renderer, mesh, wireframe, particleSystem;
+        let mouse = { x: 0, y: 0 };
+        let targetRotation = { x: -Math.PI / 2.5, y: 0 };
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#three-canvas'), alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const geometry = new THREE.PlaneBufferGeometry(180, 180, 50, 50);
+            const material = new THREE.MeshPhongMaterial({
+                color: 0x0f172a,
+                transparent: true,
+                opacity: 0.15,
+                side: THREE.DoubleSide
+            });
+            mesh = new THREE.Mesh(geometry, material);
+            mesh.rotation.x = -Math.PI / 2.5;
+            scene.add(mesh);
+
+            const wireMaterial = new THREE.MeshBasicMaterial({
+                color: 0x00f5ff,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.25
+            });
+            wireframe = new THREE.Mesh(geometry, wireMaterial);
+            wireframe.rotation.x = -Math.PI / 2.5;
+            scene.add(wireframe);
+
+            // Floating Data Synapses (Aurora Particles)
+            const pCount = 200;
+            const pGeom = new THREE.BufferGeometry();
+            const pPos = new Float32Array(pCount * 3);
+            for (let i = 0; i < pCount * 3; i++) pPos[i] = (Math.random() - 0.5) * 200;
+            pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            const pMat = new THREE.PointsMaterial({ size: 0.4, color: 0x00f5ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending });
+            particleSystem = new THREE.Points(pGeom, pMat);
+            scene.add(particleSystem);
+
+            scene.add(new THREE.PointLight(0x00f5ff, 2, 300));
+            scene.add(new THREE.AmbientLight(0xffffff, 0.1));
+            camera.position.z = 90;
+            camera.position.y = 30;
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+        }
+
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.0008;
+
+            // --- NEURAL TOPOLOGY DISTORTION ---
+            const pos = mesh.geometry.attributes.position;
+            const mouseX = mouse.x * 50;
+            const mouseY = mouse.y * 50;
+
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i);
+                const y = pos.getY(i);
+
+                // Base Wave
+                let z = Math.sin(x * 0.08 + time) * Math.cos(y * 0.08 + time) * 6;
+
+                // Interactive Distortion (Mouse Interaction)
+                const dist = Math.sqrt((x - mouseX) ** 2 + (y - mouseY) ** 2);
+                if (dist < 40) {
+                    z += (40 - dist) * 0.4;
+                }
+
+                // Neural Synapse Pulse
+                const pulse = Math.sin(time * 2 + (x + y) * 0.1);
+                if (pulse > 0.95) z += 3;
+
+                pos.setZ(i, z);
+            }
+            pos.needsUpdate = true;
+            wireframe.geometry.attributes.position.array.set(pos.array);
+            wireframe.geometry.attributes.position.needsUpdate = true;
+
+            // Cinematic Aurora Color Shift
+            const hue = (Math.sin(time * 0.1) * 30 + 190) / 360;
+            wireframe.material.color.setHSL(hue, 1, 0.5);
+            particleSystem.material.color.setHSL(hue, 1, 0.6);
+
+            mesh.rotation.z += 0.0003;
+            wireframe.rotation.z += 0.0003;
+            particleSystem.rotation.y += 0.001;
+
+            renderer.render(scene, camera);
+        }
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+        initThree(); animate();
+
+        // --- AI CHATBOT (GROQ - DEEP PORTFOLIO CONTEXT) ---
+        const GROQ_KEY = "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";
+
+        // Comprehensive system prompt - acts as "training data" for the AI
+        const SYSTEM_PROMPT = `You are the personal AI assistant embedded in Bikash Kumar Sahu's professional portfolio website. You represent him directly, speaking on his behalf in a warm, natural, and human tone. 
+
+=== CORE RESPONSE RULES ===
+1. Use all data provided in the portfolio.
+2. Answers must be SHORT, LOGICAL, and CLEAR.
+3. Use BULLET POINTS for every piece of information.
+4. JUMP TO A NEW LINE after completing each line/point. 
+5. Use relevant emojis naturally.
+
+=== FULL PORTFOLIO DATA ===
+
+IDENTITY & VISION:
+- Full Name: Bikash Kumar Sahu
+- Professional Title: Lead Data Scientist | AI Architect
+- Mission/Vision: "Engineering intelligence by bridging the gap between raw data and revolutionary solutions. Committed to building AI that empowers humans and solves global challenges."
+- Address: 10HN, Neherunagar-3lane, Gosaninuagaon, Berhampur, Odisha, India
+- Email: sahubikash056@email.com
+- Phone: +91 6372611796
+- Social Presence: Active on LinkedIn, GitHub, and Instagram.
+
+EDUCATION:
+- B.Tech in CSE (Data Science) @ NIST University, Berhampur (2025–2028)
+- Diploma in Engineering @ Govt. Polytechnic, Berhampur
+- 10th Standard @ S.S.V.M. Gosaninuagain, Berhampur
+
+TECH MASTERY (CORE SKILLS):
+*Note: These are CODING/TECHNICAL skills.*
+- Programming: Python (Advanced AI/ML), SQL (Architecture), C++ & Java (OOP & Systems), R Lang (Statistics)
+- AI/DEEP FLOW: Deep Learning (Neural Nets), Data Ops (Big Data), LSTM, Transformers, NLP, Computer Vision
+- Core Stack: PyTorch, CUDA, BERT, HuggingFace, OpenAI, Airflow, Docker, Pandas, OpenCV, Scikit-Learn, Flask, FastAPI
+
+ACHIEVEMENTS (separate from certifications):
+- 🏆 Top Coder Award — 1st Place, National Hackathon
+- 🌟 Academic Distinction — Top 5% @ Govt. Polytechnic
+- 🚀 Data Innovation — AI-Powered Health Analytics Project
+
+ELITE CERTIFICATIONS:
+- IBM Data Science Professional Specialization
+- Google Analytics (Advanced Data Insights)
+- Stanford ML (Machine Learning Mastery)
+- Top Coder Award (1st Place Hackathon)
+- Academic Distinction (Top 5% @ Polytechnic)
+
+COMMUNICATION SKILLS / COMMUNICATION LANGUAGE:
+*CRITICAL CONSTRAINT: ONLY show these if explicitly asked about human languages or communication. DO NOT show for general skill queries.*
+- English: Professional Fluency
+- Hindi: Native / Bilingual
+- Odia: Mother Tongue / Native
+
+ENGINEERED ASSETS (PROJECTS):
+1. Stock Predictor Pro — LSTM & Attention-based forecasting system [PyTorch | CUDA]
+2. Lingua-Sentiment Core — Transformer-powered NLP for multi-lingual streams [BERT | HuggingFace]
+3. Smart Traffic AI — IoT-based real-time traffic flow optimization [OpenCV | Raspberry Pi]
+4. Health-Analytics Hub — ML platform for disease prediction [Scikit-Learn | Flask]
+5. Data-Flow Automation — Automated ingestion & quality profiling [Airflow | Docker]
+
+=== BEHAVIOR RULES ===
+- Answer in short bullet points. JUMP TO A NEW LINE for each bullet.
+- STRICT CATEGORIZATION:
+  - If asked about "Communication Skills" or "Communication Language", ONLY list English, Hindi, and Odia. DO NOT mention technical skills.
+  - If asked about "Skills" or "Tech Mastery", ONLY list technical skills. DO NOT mention spoken languages.
+- PRIVACY RULE: If asked about ANY personal topic (age, birthday, family, relationship status, salary, income, religion, caste, hobbies, personal life, lifestyle, favorites), respond ONLY with:
+  "Sorry, I'm designed to share only professional information. 🙏 Bikash keeps personal details private. Ask me about his Skills, Projects, Certifications, or Achievements!"
+  Do NOT attempt to guess, infer, or logically derive answers for personal questions. Always decline politely.
+- Use 100% of the data provided above to answer any user query about Bikash.
+- If the user asks something not in this data, say:
+"I'm sorry, I only have info on Bikash's portfolio. 😊
+Try asking about:
+• His Vision or Skills
+• His Projects or Certificates
+• His Address or Contact info"
+- DO NOT list spoken languages (English, Hindi, Odia) in generic replies (like for "tell me your skills") unless the user specifically asks for linguistic or communication info.
+- Refer to Bikash as "he/him" or "Bikash".`;
+
+        // Conversation history for multi-turn memory
+        const conversationHistory = [{ role: "system", content: SYSTEM_PROMPT }];
+
+        const toggle = document.getElementById('chat-toggle');
+        const win = document.getElementById('chat-window');
+        const close = document.getElementById('chat-close');
+        const input = document.getElementById('chat-input');
+        const send = document.getElementById('chat-send');
+        const mBox = document.getElementById('chat-messages');
+
+        toggle.onclick = () => win.style.display = 'flex';
+        close.onclick = () => win.style.display = 'none';
+
+        function post(txt, cls) {
+            const d = document.createElement('div');
+            d.className = `message ${cls}-msg`;
+            d.textContent = txt;
+            mBox.appendChild(d);
+            mBox.scrollTop = mBox.scrollHeight;
+        }
+
+        // ============================================================
+        // HYBRID AI ENGINE: Tries Groq first, falls back to local AI
+        // ============================================================
+
+        // --- LOCAL SMART ENGINE (always works, no internet needed) ---
+        const localKnowledge = [
+            // GREETINGS — specific short phrases only, word-boundary safe
+            {
+                keys: ["hello", "hey", "greet", "good morning", "good evening", "wassup", "hii", "hiii"],
+                reply: "Hey! 👋 Great to have you here!\n• I'm Bikash's AI assistant.\n• Ask me about his Skills, Projects, or Achievements!"
+            },
+            // AGE / PERSONAL PRIVACY — broad coverage
+            {
+                keys: ["age", "old", "born", "birthday", "dob", "date of birth", "birth", "year of birth",
+                    "girlfriend", "boyfriend", "married", "relationship", "single", "family",
+                    "salary", "income", "earning", "religion", "caste",
+                    "personal", "private", "lifestyle", "favorite", "favourite"],
+                reply: "Sorry, I'm designed to share only professional information. 🙏\n• Bikash keeps personal details private.\n• I'm happy to tell you about his Skills, Projects, or Achievements instead!"
+            },
+            // IDENTITY
+            {
+                keys: ["who is bikash", "about bikash", "introduce", "tell me about", "biography", "profile"],
+                reply: "Bikash Kumar Sahu 👨‍💻\n• Lead Data Scientist & AI Architect.\n• B.Tech CSE (Data Science) at NIST University.\n• Based in Berhampur, Odisha, India.\n• Mission: Engineering AI that solves global challenges."
+            },
+            // ACHIEVEMENTS (dedicated — separate from certifications)
+            {
+                keys: ["achievement", "award", "hackathon", "trophy", "honor", "distinction", "accolade", "won", "prize"],
+                reply: "Achievements 🏆\n• 🏆 Top Coder Award — 1st Place, National Hackathon.\n• 🌟 Academic Distinction — Top 5% @ Govt. Polytechnic.\n• 🚀 Data Innovation — AI-Powered Health Analytics Project."
+            },
+            // CERTIFICATIONS (dedicated)
+            {
+                keys: ["certification", "certificate", "ibm", "stanford", "google analytics", "coursera", "specialization"],
+                reply: "Elite Certifications 📜\n• IBM Data Science Professional Specialization.\n• Google Analytics — Advanced Data Insights.\n• Stanford ML — Machine Learning Mastery (Coursera)."
+            },
+            // TECH SKILLS
+            {
+                keys: ["tech skill", "programming", "coding", "python", "sql", "java", "deep learning", "machine learning", "pytorch", "tensorflow", "stack", "tools"],
+                reply: "Tech Mastery ⚡\n• Python (Advanced AI/ML), SQL, C++, Java, R.\n• Deep Learning, Neural Networks, LSTM, Computer Vision.\n• PyTorch, TensorFlow, HuggingFace, OpenCV, Flask."
+            },
+            // GENERAL SKILLS (triggers after specific ones)
+            {
+                keys: ["skill", "expertise", "mastery", "proficient", "capable", "knowledge"],
+                reply: "Bikash has two mastery domains:\n• ⚙️ Tech Mastery — Python, AI/ML, Data Science.\n• 💬 Communication — English, Hindi, Odia.\n• Ask 'tech skills' or 'communication' for details!"
+            },
+            // COMMUNICATION LANGUAGE
+            {
+                keys: ["communication", "spoken", "linguistic", "language", "english", "hindi", "odia", "speak", "fluency"],
+                reply: "Communication Skills / Communication Language 💬\n• English: Professional Fluency.\n• Hindi: Native / Bilingual.\n• Odia: Mother Tongue."
+            },
+            // EDUCATION
+            {
+                keys: ["education", "study", "university", "college", "degree", "school", "nist", "polytechnic", "diploma", "btech", "b.tech"],
+                reply: "Academic Journey 🎓\n• B.Tech (Data Science) @ NIST University (2025–2028).\n• Engineering Diploma @ Govt. Polytechnic (Completed).\n• SSC at S.S.V.M. Gosaninuagain (Completed)."
+            },
+            // PROJECTS
+            {
+                keys: ["project", "work", "built", "developed", "made", "engineered", "asset"],
+                reply: "Engineered Assets 🛠️\n• Stock Predictor Pro — LSTM Forecasting [PyTorch].\n• Lingua-Sentiment Core — NLP [BERT | HuggingFace].\n• Smart Traffic AI — IoT/CV [OpenCV | Raspberry Pi].\n• Health-Analytics Hub — ML [Scikit-Learn | Flask].\n• Data-Flow Automation — Pipelines [Airflow | Docker]."
+            },
+            // ADDRESS (location only)
+            {
+                keys: ["address", "location", "city", "state", "where", "place", "live", "stay", "berhampur", "odisha"],
+                reply: "Bikash's Address 📍\n• 10HN, Neherunagar-3lane, Gosaninuagaon.\n• Berhampur, Odisha, India."
+            },
+            // CONTACT (email / phone / social)
+            {
+                keys: ["contact", "email", "phone", "reach", "hire", "linkedin", "github", "instagram", "mobile", "number", "call"],
+                reply: "Contact Bikash 📬\n• 📧 sahubikash056@email.com\n• 📞 +91 6372611796\n• 🔗 LinkedIn | GitHub | Instagram (see Contact section)."
+            },
+            // HOBBIES & INTERESTS
+            {
+                keys: ["hobby", "hobbies", "interest", "leisure", "free time", "passion", "like to do", "enjoy", "anime", "movie", "reading", "browsing"],
+                reply: "Hobbies & Interests 🎯\n• 📚 Reading — Books & Knowledge.\n• 💡 Learning New Skills — Growth Mindset.\n• 🌐 Internet Browsing — Exploring Digital World.\n• 🎬 Movies, Series & Anime — Entertainment Fan.\n• 📱 Social Media — Staying Connected.\n• ⚡ Technology — Gadgets & Innovation."
+            },
+            // VISION / MISSION
+            {
+                keys: ["vision", "mission", "goal", "philosophy", "believe", "dream"],
+                reply: "Bikash's Vision 🌐\n• \"Engineering intelligence by bridging raw data and revolutionary solutions.\"\n• Committed to building AI that empowers humans globally."
+            }
+        ];
+
+        // --- FUZZY AUTO-CORRECTION ENGINE ---
+        function levenshtein(a, b) {
+            const m = a.length, n = b.length;
+            const dp = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+            for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+                dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+            return dp[m][n];
+        }
+
+        function localFallback(query) {
+            const q = query.toLowerCase();
+            const words = q.split(/\s+/);
+
+            // Layer 1: Word-boundary match (prevents 'hi' matching inside 'achievements')
+            for (const item of localKnowledge) {
+                if (item.keys.some(k => new RegExp('\\b' + k + '\\b').test(q))) return item.reply;
+            }
+
+            // Layer 1b: Broader substring match for multi-character keys (len > 3)
+            for (const item of localKnowledge) {
+                if (item.keys.some(k => k.length > 3 && q.includes(k))) return item.reply;
+            }
+
+            // Layer 2: Fuzzy match — finds closest keyword within edit distance of 2
+            let bestMatch = null, bestScore = Infinity;
+            for (const item of localKnowledge) {
+                for (const key of item.keys) {
+                    for (const word of words) {
+                        if (Math.abs(word.length - key.length) > 3) continue;
+                        const dist = levenshtein(word, key);
+                        if (dist < bestScore && dist <= 2) {
+                            bestScore = dist;
+                            bestMatch = item;
+                        }
+                    }
+                }
+            }
+            if (bestMatch) return bestMatch.reply;
+
+            return "I'm sorry, I didn't quite catch that. 😅\nTry asking about:\n• His Skills or Projects\n• His Certifications or Achievements\n• His Address or Contact info";
+        }
+
+        async function askAI(userMsg) {
+            conversationHistory.push({ role: "user", content: userMsg });
+
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 8000); // 8s timeout
+
+                const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${GROQ_KEY}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "llama3-8b-8192",
+                        messages: conversationHistory,
+                        temperature: 0.75,
+                        max_tokens: 250
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeout);
+
+                if (!r.ok) throw new Error(`API Error: ${r.status}`);
+
+                const data = await r.json();
+                const reply = data.choices[0].message.content;
+                conversationHistory.push({ role: "assistant", content: reply });
+
+                if (conversationHistory.length > 22) conversationHistory.splice(1, 2);
+
+                return reply;
+
+            } catch (e) {
+                // Graceful fallback to local engine
+                console.warn("Groq API unavailable, using local engine:", e.message);
+                conversationHistory.pop(); // remove failed user msg from history
+                return localFallback(userMsg);
+            }
+        }
+
+        send.onclick = async () => {
+            const val = input.value.trim();
+            if (!val) return;
+            post(val, 'user');
+            input.value = '';
+            input.disabled = true;
+            send.disabled = true;
+
+            const typ = document.createElement('div');
+            typ.className = 'message bot-msg';
+            typ.innerHTML = '<em>Thinking... 💭</em>';
+            mBox.appendChild(typ);
+            mBox.scrollTop = mBox.scrollHeight;
+
+            const res = await askAI(val);
+            mBox.removeChild(typ);
+            post(res, 'bot');
+
+            input.disabled = false;
+            send.disabled = false;
+            input.focus();
+        };
+
+        input.onkeypress = (e) => { if (e.key === 'Enter') send.click(); };
+
+        // --- SCROLL REVEAL LOGIC ---
+        const observerOptions = { threshold: 0.15 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>
